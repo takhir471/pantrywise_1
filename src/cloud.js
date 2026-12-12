@@ -1,15 +1,17 @@
 import {createClient} from '@supabase/supabase-js';
 import {validateBackup} from './backup.js';
 import {recipes} from './logic.js';
+import {publicSupabaseUrl,publicSupabaseKey} from './publicSupabaseConfig.js';
 
-const url=import.meta.env.VITE_SUPABASE_URL;
-const anonKey=import.meta.env.VITE_SUPABASE_ANON_KEY;
+const url=import.meta.env.VITE_SUPABASE_URL || publicSupabaseUrl;
+const anonKey=import.meta.env.VITE_SUPABASE_ANON_KEY || publicSupabaseKey;
 export const cloudConfigured=Boolean(url&&anonKey);
 export const cloud=cloudConfigured?createClient(url,anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 
 export async function register(email,password){
  if(!cloud)throw new Error('Cloud configuration is missing.');
- const {data,error}=await cloud.auth.signUp({email,password});
+ const emailRedirectTo=typeof window==='undefined'?undefined:window.location.origin+window.location.pathname;
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo}});
  if(error)throw error;
  return data;
 }
