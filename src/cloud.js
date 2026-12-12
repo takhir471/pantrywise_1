@@ -49,3 +49,9 @@ export async function fetchCloudState(user){
   updatedAt:data.updated_at
  };
 }
+
+export async function deleteCloudBackup(user){
+ if(!cloud||!user?.id)throw new Error('Sign in before deleting.');
+ const {error}=await cloud.from('user_state').delete().eq('user_id',user.id);
+ if(error)throw error;
+}
