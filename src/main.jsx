@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {starterPantry,recipes,recipeMatch,addShoppingItems,expiringSoon,expiredItems,createMealPlan,chefSuggestion,validatePantryItem} from './logic.js';
 import './styles.css';
+import './feature.css';
 
 const sections=['Dashboard','Smart Pantry','Recipes','Meal Planner','Shopping List','AI Chef','Insights'];
 const units=['pcs','g','kg','ml','L','cups','tbsp','tsp'];
