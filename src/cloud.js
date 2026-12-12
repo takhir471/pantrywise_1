@@ -10,7 +10,8 @@ export const cloud=cloudConfigured?createClient(url,anonKey,{auth:{persistSessio
 
 export async function register(email,password){
  if(!cloud)throw new Error('Cloud configuration is missing.');
- const {data,error}=await cloud.auth.signUp({email,password});
+ const emailRedirectTo=typeof window==='undefined'?undefined:window.location.origin+window.location.pathname;
+ const {data,error}=await cloud.auth.signUp({email,password,options:{emailRedirectTo}});
  if(error)throw error;
  return data;
 }
