@@ -1,9 +1,10 @@
 import {createClient} from '@supabase/supabase-js';
 import {validateBackup} from './backup.js';
 import {recipes} from './logic.js';
+import {publicSupabaseUrl,publicSupabaseKey} from './publicSupabaseConfig.js';
 
-const url=import.meta.env.VITE_SUPABASE_URL;
-const anonKey=import.meta.env.VITE_SUPABASE_ANON_KEY;
+const url=import.meta.env.VITE_SUPABASE_URL || publicSupabaseUrl;
+const anonKey=import.meta.env.VITE_SUPABASE_ANON_KEY || publicSupabaseKey;
 export const cloudConfigured=Boolean(url&&anonKey);
 export const cloud=cloudConfigured?createClient(url,anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 
