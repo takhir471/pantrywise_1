@@ -57,3 +57,15 @@ export async function deleteCloudBackup(user){
  const {error}=await cloud.from('user_state').delete().eq('user_id',user.id);
  if(error)throw error;
 }
+
+export async function requestPasswordReset(email){
+ if(!cloud)throw new Error('Cloud configuration is missing.');
+ const redirectTo=typeof window==='undefined'?undefined:window.location.origin+window.location.pathname;
+ const {error}=await cloud.auth.resetPasswordForEmail(email,{redirectTo});
+ if(error)throw error;
+}
+export async function updateAccountPassword(password){
+ if(!cloud)throw new Error('Cloud configuration is missing.');
+ const {error}=await cloud.auth.updateUser({password});
+ if(error)throw error;
+}
