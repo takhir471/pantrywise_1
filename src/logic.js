@@ -59,7 +59,12 @@ export function validatePantryItem(item){
   if(!normalize(item.name)||String(item.name).length>100)return 'Ingredient name must be 1–100 characters.';
   if(!Number.isFinite(Number(item.quantity))||Number(item.quantity)<0)return 'Quantity must be a nonnegative number.';
   if(!['pcs','g','kg','ml','L','cups','tbsp','tsp'].includes(item.unit))return 'Select a valid unit.';
-  if(item.expires&&(!/^\d{4}-\d{2}-\d{2}$/.test(item.expires)||Number.isNaN(Date.parse(item.expires+'T00:00:00'))))return 'Expiry must be a valid date.';
+  if(item.expires){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(item.expires))return 'Expiry must be a valid date.';
+    const date=new Date(item.expires+'T00:00:00');
+    const valid=Number.isFinite(date.getTime())&&[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')===item.expires;
+    if(!valid)return 'Expiry must be a real calendar date.';
+  }
   if(item.category&&!['Other','Produce','Dairy','Protein','Grains','Canned','Spices','Frozen'].includes(item.category))return 'Select a valid category.';
   if(item.location&&!['Pantry','Fridge','Freezer'].includes(item.location))return 'Select a valid storage location.';
   return null;
