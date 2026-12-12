@@ -32,3 +32,15 @@ The public project configuration is already bundled for local development and Gi
 
 ## Cost
 The free-first app uses GitHub Pages and Supabase free allowances. Free-plan quotas or policies can change; monitor usage in Supabase. No paid LLM API is connected.
+
+## Password recovery
+The Account screen supports **Send password reset link** and **Update password** after following the email recovery link. The reset link must redirect to a URL allowed under **Authentication → URL Configuration**. The website uses `window.location.origin + window.location.pathname` as the redirect target. Test recovery on the deployed GitHub Pages URL after updating the allow-list.
+
+## Verification checklist before inviting users
+- Create a test account and verify its email confirmation returns to PantryWise.
+- Save and restore a test pantry in another browser while signed in.
+- Confirm another account cannot read, change, or delete the first account's backup.
+- Test password reset and sign out.
+- Enable leaked-password protection in Authentication settings if available on the selected plan; the security advisor currently reports it disabled.
+
+These verification steps involve user-facing email links and browser interaction and have **not yet been fully exercised** through this connector.
