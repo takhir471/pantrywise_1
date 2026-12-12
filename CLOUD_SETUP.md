@@ -1,42 +1,34 @@
-# PantryWise Cloud Setup (Supabase Free)
+# PantryWise: connected Supabase setup
 
-PantryWise works without any cloud service. This optional integration enables email/password accounts and manual cross-device backup.
+The connected PantryWise Supabase project has already received the `public.user_state` table and user-scoped RLS policies. Its **publishable** (browser-safe) key and project URL are configured in `src/publicSupabaseConfig.js`. Do not add a service-role key, secret key or database password to GitHub.
 
-## 1. Create a Supabase project
-- Sign up at https://supabase.com and create a project on the Free plan if available.
-- In the Supabase SQL Editor, run the content of `supabase/schema.sql`. It creates `user_state` with owner-only row-level security policies.
-- Under Authentication settings, confirm your email/password provider and email confirmation behavior.
-- Under Authentication → URL Configuration, add your deployed GitHub Pages URL and redirect URL as appropriate.
+## One remaining dashboard setting: authentication URLs
 
-## 2. Configure the frontend
-Find your Supabase Project URL and **publishable/anon key** in the project API settings.
-Never use the service_role key, any secret API key, or your database password in the browser.
+Open the Supabase dashboard for your PantryWise project → Authentication → URL Configuration.
 
-For local development create `.env.local`:
-```sh
-VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR-PUBLIC-ANON-KEY
-```
-The `VITE_` environment variables are intentionally embedded into the public bundle. Only use the public/publishable client key.
+Set **Site URL** to:
+`https://takhir471.github.io/pantrywise_1/`
 
-For GitHub Pages open your repository **Settings → Secrets and variables → Actions → Variables** and add:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+In **Redirect URLs**, allow:
+`https://takhir471.github.io/pantrywise_1/**`
 
-The GitHub Pages workflow forwards these values into the Vite build. Run the workflow again to publish updated settings.
+Save. These settings are necessary for emailed signup confirmation to return to PantryWise rather than a default localhost URL.
 
-## 3. How data works
-- Each logged-in account has one row in `public.user_state`.
-- RLS restricts access by `auth.uid()` to the user's own row.
-- **Back up to cloud** overwrites the user's cloud row.
-- **Restore from cloud** overwrites this browser's local state.
-- There is **no automatic background syncing** or conflict resolution. Keep a downloaded JSON backup before switching devices.
+Verify that the **Email** authentication provider is enabled. If email confirmations are required, create an account, check the confirmation email, and then sign in.
 
-## 4. Testing and security
-- Create two test accounts, save different data and verify neither account can read the other's row.
-- Verify expired sessions and offline failures show errors.
-- Supabase free-tier capacity, inactivity and email quotas may change.
-- Restrict account creation if you are not ready for arbitrary users. Consider abuse prevention, security reviews, data export/deletion workflows and monitoring before a production launch.
+## What works
+- Email/password registration and login (subject to the authentication settings above).
+- Row-level-security-protected personal data storage.
+- Explicit **Back up to cloud**, **Restore from cloud**, **Delete cloud backup**, and sign-out.
+- Local-only usage without signing in.
 
-## 5. Cost
-Frontend hosting on GitHub Pages for a public repository is free within its limits. Supabase offers a quota-limited free option but may change its availability and quotas. No AI provider is currently required or charged. Real hosted LLM calls would need a private server endpoint and may cost money per usage.
+Cloud saves are **manual**, not background sync. Saving replaces the cloud copy; restoring replaces the current browser copy. Before testing cross-device restore, download a JSON backup for safety.
+
+## Security status
+The `public.user_state` table has RLS enabled and policies tied to `auth.uid()`. Public access to the database table is revoked. Project security warnings about public EXECUTE on `rls_auto_enable()` were remediated by revoking function execution from untrusted roles. This does not replace end-to-end two-account security testing.
+
+## Local configuration (optional)
+The public project configuration is already bundled for local development and GitHub Pages. You can optionally override it using `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`; these are for **public/publishable** credentials only.
+
+## Cost
+The free-first app uses GitHub Pages and Supabase free allowances. Free-plan quotas or policies can change; monitor usage in Supabase. No paid LLM API is connected.
