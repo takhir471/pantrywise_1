@@ -2,7 +2,7 @@
 
 **Cook smarter. Waste less.**
 
-PantryWise is a responsive React + Vite smart-kitchen application. The current release is a **local-first prototype** — it is not yet a secure multi-user production service.
+PantryWise is a responsive React + Vite smart-kitchen application. The current release is a **publicly hosted, local-first prototype** with optional Supabase Auth and manual per-user cloud backup. It is not yet a fully tested production SaaS.
 
 ## Features
 - Editable pantry inventory with quantities, units and optional expiry dates
@@ -31,10 +31,10 @@ npm run build
 ```sh
 npm run build
 ```
-Upload the generated `dist` directory to a static host (e.g. Vercel or Netlify). The hosted prototype is usable on each browser but does **not** sync across devices.
+GitHub Actions builds and deploys `main` to [GitHub Pages](https://takhir471.github.io/pantrywise_1/). Local data is browser-specific; use the optional Account page to manually back up and restore data through Supabase.
 
 ## Important limitations
-- User information is stored only in browser localStorage; there is no authenticated backend, database or shared account.
+- Local usage stores data in browser localStorage. The optional Supabase integration provides authenticated accounts and manual per-user backup/restore; automatic synchronization and data-conflict resolution are not implemented.
 - The AI Chef is rule-based. Live LLM calls require server-side credentials and deterministic food-safety checks before release.
 - Recipe ingredient matches are name-based and do not check precise amounts, allergies, storage or freshness.
 - No claims of measured food savings or nutrition accuracy are made.
@@ -43,9 +43,9 @@ Upload the generated `dist` directory to a static host (e.g. Vercel or Netlify).
 Secure auth + database, inventory APIs, account-scoped shopping and meal plans, verified recipe/nutrition sources, food-allergen guardrails, AI API integration, accessibility and end-to-end tests, hosted deployment. See PROJECT_PLAN.md.
 
 ## Optional cloud accounts (Supabase)
-The app remains fully usable without cloud configuration. For cross-device backup, create a Supabase Free project and follow [CLOUD_SETUP.md](CLOUD_SETUP.md), including the owner-only RLS policies in [supabase/schema.sql](supabase/schema.sql).
+The app remains fully usable without cloud configuration. A PantryWise Supabase project and user-scoped RLS table are already configured. Follow [CLOUD_SETUP.md](CLOUD_SETUP.md) to check authentication redirect settings and perform an end-to-end signup and restore test. SQL is documented in [supabase/schema.sql](supabase/schema.sql).
 
-Account features (once configured): email/password registration and login, explicit cloud backup and restore, sign-out, and deletion of the cloud backup. Sync is **manual** and restoring can overwrite local data. No service-role key is shipped to the browser. **Cloud support cannot be tested end-to-end until a Supabase project exists.**
+Account features (once configured): email/password registration and login, explicit cloud backup and restore, sign-out, and deletion of the cloud backup. Sync is **manual** and restoring can overwrite local data. No service-role key is shipped to the browser. **A complete two-user authentication and cross-device restore test still needs to be performed.**
 
 ## Key decisions
 - Free-first static GitHub Pages deployment
