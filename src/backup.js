@@ -7,7 +7,7 @@ export function validateBackup(raw){
  const pantry=raw.pantry.map((i,index)=>{
   if(!i||typeof i.name!=='string'||!i.name.trim()||i.name.length>100||!Number.isFinite(Number(i.quantity))||Number(i.quantity)<0||!units.has(i.unit))throw new Error('Invalid pantry item '+(index+1));
   if(i.expires&&(!/^\d{4}-\d{2}-\d{2}$/.test(i.expires)||Number.isNaN(Date.parse(i.expires+'T00:00:00'))))throw new Error('Invalid expiry date.');
-  return {id:String(i.id||index).slice(0,100),name:i.name.trim(),quantity:Number(i.quantity),unit:i.unit,expires:i.expires||''};
+  return {id:String(i.id||index).slice(0,100),name:i.name.trim(),quantity:Number(i.quantity),unit:i.unit,expires:i.expires||'',category:typeof i.category==='string'&&['Other','Produce','Dairy','Protein','Grains','Canned','Spices','Frozen'].includes(i.category)?i.category:'Other',location:typeof i.location==='string'&&['Pantry','Fridge','Freezer'].includes(i.location)?i.location:'Pantry'};
  });
  const shopping=raw.shopping.map((i,index)=>{
   if(!i||typeof i.name!=='string'||!i.name.trim()||i.name.length>100)throw new Error('Invalid shopping item '+(index+1));
