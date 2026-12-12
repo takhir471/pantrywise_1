@@ -1,11 +1,13 @@
 import React,{useEffect,useState} from 'react';
-import {cloud,cloudConfigured,register,login,logout,saveCloudState,fetchCloudState,deleteCloudBackup} from './cloud.js';
+import {cloud,cloudConfigured,register,login,logout,saveCloudState,fetchCloudState,deleteCloudBackup,requestPasswordReset,updateAccountPassword} from './cloud.js';
 
 export default function CloudAccount({pantry,shopping,week,onRestore}){
  const [user,setUser]=useState(null);
  const [email,setEmail]=useState('');
  const [password,setPassword]=useState('');
  const [mode,setMode]=useState('login');
+ const [recovery,setRecovery]=useState(false);
+ const [newPassword,setNewPassword]=useState('');
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  useEffect(()=>{
@@ -20,7 +22,7 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
    setUser(verified?.user??null);
    if(verifyError&&verifyError.name!=='AuthSessionMissingError')setMessage(verifyError.message);
   }).catch(error=>{if(active)setMessage(error.message||'Unable to check your login status.');});
-  const {data:{subscription}}=cloud.auth.onAuthStateChange((_event,session)=>{if(active)setUser(session?.user??null)});
+  const {data:{subscription}}=cloud.auth.onAuthStateChange((event,session)=>{if(!active)return;setUser(session?.user??null);if(event==='PASSWORD_RECOVERY'){setRecovery(true);setMessage('Password recovery link verified. Set your new password below.')}});
   return ()=>{active=false;subscription.unsubscribe()};
  },[]);
  async function submit(event){
@@ -34,6 +36,8 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
    }
   }catch(error){setMessage(error.message)}finally{setBusy(false)}
  }
+ async function resetPassword(event){event.preventDefault();setBusy(true);setMessage('');try{await requestPasswordReset(email);setMessage('If the address is registered, a password reset email will arrive. Check spam too.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
+ async function changePassword(event){event.preventDefault();setBusy(true);setMessage('');try{await updateAccountPassword(newPassword);setRecovery(false);setNewPassword('');setMessage('Password updated.')}catch(error){setMessage(error.message)}finally{setBusy(false)}}
  async function handle(action){
   setBusy(true);setMessage('');
   try{
@@ -63,6 +67,7 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
  return <section className="panel cloud-panel">
   <h3>Private cloud account</h3>
   {message&&<p role="status" className="cloud-message">{message}</p>}
+  {recovery&&<form className="cloud-form" onSubmit={changePassword}><h4>Choose a new password</h4><label>New password<input type="password" minLength={8} required autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/></label><button disabled={busy}>Update password</button></form>}
   {user?<><p>Signed in as <strong>{user.email}</strong>.</p>
    <p>Cloud synchronization is manual to prevent accidental overwriting. Save your browser data, then restore it on another device after signing in.</p>
    <div className="button-row"><button disabled={busy} onClick={()=>handle('save')}>Back up to cloud</button><button disabled={busy} className="outline-btn" onClick={()=>handle('restore')}>Restore from cloud</button><button disabled={busy} className="outline-btn" onClick={()=>handle('delete')}>Delete cloud backup</button><button disabled={busy} className="outline-btn" onClick={()=>handle('logout')}>Sign out</button></div>
@@ -74,6 +79,7 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
      <label>Password<input autoComplete={mode==='register'?'new-password':'current-password'} type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></label>
      <button disabled={busy}>{busy?'Processing…':mode==='register'?'Create account':'Sign in'}</button>
    </form>
+   <form className="cloud-form" onSubmit={resetPassword}><p>Forgot your password?</p><label>Email for recovery<input type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><button className="outline-btn" disabled={busy}>Send password reset link</button></form>
   </>}
  </section>;
 }
