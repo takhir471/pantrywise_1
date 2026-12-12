@@ -41,3 +41,17 @@ Upload the generated `dist` directory to a static host (e.g. Vercel or Netlify).
 
 ## Roadmap
 Secure auth + database, inventory APIs, account-scoped shopping and meal plans, verified recipe/nutrition sources, food-allergen guardrails, AI API integration, accessibility and end-to-end tests, hosted deployment. See PROJECT_PLAN.md.
+
+## Optional cloud accounts (Supabase)
+The app remains fully usable without cloud configuration. For cross-device backup, create a Supabase Free project and follow [CLOUD_SETUP.md](CLOUD_SETUP.md), including the owner-only RLS policies in [supabase/schema.sql](supabase/schema.sql).
+
+Account features (once configured): email/password registration and login, explicit cloud backup and restore, sign-out, and deletion of the cloud backup. Sync is **manual** and restoring can overwrite local data. No service-role key is shipped to the browser. **Cloud support cannot be tested end-to-end until a Supabase project exists.**
+
+## Key decisions
+- Free-first static GitHub Pages deployment
+- Private per-user cloud backup as an optional integration
+- No direct AI API calls from the browser: the recipe helper is rule-based until a secure, budget-controlled server endpoint is configured
+- Inventory categories (produce, dairy, protein, grains, etc.) and storage locations (pantry, fridge, freezer)
+
+## Learning notes
+See `src/logic.js` for pure recommendation logic, `src/main.jsx` for React UI, `src/cloud.js` for Supabase access, and `.github/workflows` for CI/deployment.
