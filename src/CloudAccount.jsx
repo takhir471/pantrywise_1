@@ -11,7 +11,15 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
  useEffect(()=>{
   if(!cloud)return;
   let active=true;
-  cloud.auth.getUser().then(({data,error})=>{if(active){setUser(data?.user??null);if(error)setMessage(error.message)}});
+  cloud.auth.getSession().then(async ({data,error})=>{
+   if(!active)return;
+   if(error){setMessage(error.message);return}
+   if(!data?.session){setUser(null);return}
+   const {data:verified,error:verifyError}=await cloud.auth.getUser();
+   if(!active)return;
+   setUser(verified?.user??null);
+   if(verifyError&&verifyError.name!=='AuthSessionMissingError')setMessage(verifyError.message);
+  }).catch(error=>{if(active)setMessage(error.message||'Unable to check your login status.');});
   const {data:{subscription}}=cloud.auth.onAuthStateChange((_event,session)=>{if(active)setUser(session?.user??null)});
   return ()=>{active=false;subscription.unsubscribe()};
  },[]);
