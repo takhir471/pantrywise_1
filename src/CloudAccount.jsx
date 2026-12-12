@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {cloud,cloudConfigured,register,login,logout,saveCloudState,fetchCloudState} from './cloud.js';
+import {cloud,cloudConfigured,register,login,logout,saveCloudState,fetchCloudState,deleteCloudBackup} from './cloud.js';
 
 export default function CloudAccount({pantry,shopping,week,onRestore}){
  const [user,setUser]=useState(null);
@@ -39,6 +39,9 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
     if(!data){setMessage('No cloud data found yet. Save this browser first.');return}
     onRestore(data);
     setMessage('Cloud data restored successfully.');
+   }else if(action==='delete'){
+    if(!window.confirm('Permanently delete your cloud backup? Your browser data will remain unchanged.'))return;
+    await deleteCloudBackup(user);setMessage('Cloud backup deleted. Local browser data remains.');
    }else if(action==='logout'){
     await logout();setMessage('Signed out.');
    }
@@ -54,7 +57,7 @@ export default function CloudAccount({pantry,shopping,week,onRestore}){
   {message&&<p role="status" className="cloud-message">{message}</p>}
   {user?<><p>Signed in as <strong>{user.email}</strong>.</p>
    <p>Cloud synchronization is manual to prevent accidental overwriting. Save your browser data, then restore it on another device after signing in.</p>
-   <div className="button-row"><button disabled={busy} onClick={()=>handle('save')}>Back up to cloud</button><button disabled={busy} className="outline-btn" onClick={()=>handle('restore')}>Restore from cloud</button><button disabled={busy} className="outline-btn" onClick={()=>handle('logout')}>Sign out</button></div>
+   <div className="button-row"><button disabled={busy} onClick={()=>handle('save')}>Back up to cloud</button><button disabled={busy} className="outline-btn" onClick={()=>handle('restore')}>Restore from cloud</button><button disabled={busy} className="outline-btn" onClick={()=>handle('delete')}>Delete cloud backup</button><button disabled={busy} className="outline-btn" onClick={()=>handle('logout')}>Sign out</button></div>
   </>:<>
    <p>Sign in to store your personal pantry privately using Supabase authentication and database row-level security.</p>
    <div className="button-row"><button type="button" className={mode==='login'?'':'outline-btn'} onClick={()=>setMode('login')}>Sign in</button><button type="button" className={mode==='register'?'':'outline-btn'} onClick={()=>setMode('register')}>Create account</button></div>
